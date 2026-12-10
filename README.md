@@ -16,6 +16,7 @@ durable S3 transport for these MEA stages remains a separate adapter.
 - [Maxwell conversion, bindings and completed local units](docs/MAXWELL_CONVERSION.md)
 - [Process settings, resources and compatibility](docs/MODULAR_PROCESSES.md)
 - [Portable dependency bundles](docs/PORTABLE_BUNDLES.md)
+- [Local execution on macOS, Linux and Windows](README_LOCAL.md)
 - [NRP Kubernetes execution](README_NRP.md)
 - [NERSC execution](README_NERSC.md)
 - [Report image build and release](containers/analysis/README.md)

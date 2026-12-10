@@ -2,60 +2,97 @@
 set -euo pipefail
 
 echo "Loading NERSC Miniforge..."
-module load conda/Miniforge3-25.9.1-0
+module load conda
 
 source "$(conda info --base)/etc/profile.d/conda.sh"
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-NXF_VER="23.08.0-edge"
 TOOLS_DIR="${REPO_DIR}/.tools"
-NEXTFLOW_BIN="${TOOLS_DIR}/nextflow"
 
-echo "Initializing Allen pipeline submodule..."
+CONDA_ENV="${CONDA_ENV:-env_ephys}"
+
+echo "Initializing required Git submodules..."
 git -C "$REPO_DIR" submodule update --init --recursive
 
-echo "Setting up env_ephys..."
-if conda env list | awk '{print $1}' | grep -qx "env_ephys"; then
+echo "Setting up ${CONDA_ENV}..."
+
+if conda env list | awk '{print $1}' | grep -qx "$CONDA_ENV"; then
     conda env update \
-        -n env_ephys \
-        -f "$REPO_DIR/environment/nersc.yml" \
-        --prune
+        -n "$CONDA_ENV" \
+        -f "$REPO_DIR/environment/nersc.yml"
 else
     conda env create \
+        -n "$CONDA_ENV" \
         -f "$REPO_DIR/environment/nersc.yml"
 fi
 
-conda activate env_ephys
+conda activate "$CONDA_ENV"
 
-echo "Installing validated Nextflow ${NXF_VER}..."
-mkdir -p "$TOOLS_DIR"
+# Install the required Nextflow versions
+install_nextflow() {
+    local version="$1"
+    local directory="$2"
+    local binary="${directory}/nextflow"
 
-NEED_NEXTFLOW=1
+    mkdir -p "$directory"
 
-if [[ -x "$NEXTFLOW_BIN" ]]; then
-    if "$NEXTFLOW_BIN" -version 2>&1 | grep -q "version ${NXF_VER}"; then
-        NEED_NEXTFLOW=0
-        echo "Validated Nextflow version already installed."
+    if [[ -x "$binary" ]]; then
+        if NXF_VER="$version" "$binary" -version 2>&1 |
+            grep -Fq "version ${version}"; then
+            echo "Nextflow ${version} is already available."
+            return
+        fi
     fi
-fi
 
-if [[ "$NEED_NEXTFLOW" -eq 1 ]]; then
-    rm -f "$NEXTFLOW_BIN"
+    echo "Installing Nextflow ${version}..."
+
     (
-        cd "$TOOLS_DIR"
-        curl -s https://get.nextflow.io | NXF_VER="$NXF_VER" bash
+        cd "$directory"
+        curl -fsSL https://get.nextflow.io |
+            NXF_VER="$version" bash
     )
-    chmod +x "$NEXTFLOW_BIN"
-fi
+
+    chmod +x "$binary"
+}
+
+# Scientific NWB stages
+install_nextflow "23.08.0-edge" "$TOOLS_DIR"
+
+# Maxwell HDF5 conversion
+install_nextflow "26.04.6" "$TOOLS_DIR/nextflow26"
+
+# Configure Podman HPC for Maxwell conversion
+echo "Creating NERSC Podman HPC wrapper..."
+
+mkdir -p "$TOOLS_DIR/bin"
+
+cat > "$TOOLS_DIR/bin/podman" <<'EOF'
+#!/bin/bash
+export PATH=/usr/bin:/bin
+export PODMANHPC_PODMAN_BIN=/usr/bin/podman
+exec /usr/bin/podman-hpc "$@"
+EOF
+
+chmod +x "$TOOLS_DIR/bin/podman"
+
+# Verify installed software
+echo
+echo "Scientific pipeline Nextflow version:"
+NXF_VER=23.08.0-edge "$TOOLS_DIR/nextflow" -version
 
 echo
-echo "Installed versions:"
-"$NEXTFLOW_BIN" -version
+echo "Maxwell conversion Nextflow version:"
+NXF_VER=26.04.6 "$TOOLS_DIR/nextflow26/nextflow" -version
+
+echo
+echo "Java version:"
 java -version
 
 echo
 echo "NERSC setup complete."
+echo "Conda environment: $CONDA_ENV"
 echo "Next:"
 echo "  cp run_config.example.env run_config.env"
 echo "  edit run_config.env"
-echo "  scripts/run_nersc.sh"
+echo "  bash scripts/run_nersc.sh"
+
