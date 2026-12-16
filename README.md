@@ -12,12 +12,13 @@ Conversion retains its independently runnable entry and native runtime policy;
 durable S3 transport for these MEA stages remains a separate adapter.
 
 - [Named stages and local Docker examples](docs/SCIENTIFIC_STAGES.md)
+- [Local and HPC execution guide](README_LOCAL.md)
 - [Complete Maxwell or NWB workflow](docs/FULL_WORKFLOW.md)
 - [Maxwell conversion, bindings and completed local units](docs/MAXWELL_CONVERSION.md)
 - [Process settings, resources and compatibility](docs/MODULAR_PROCESSES.md)
 - [Portable dependency bundles](docs/PORTABLE_BUNDLES.md)
 - [NRP Kubernetes execution](README_NRP.md)
-- [NERSC execution](README_NERSC.md)
+- [NERSC execution](README_NERSC.md) and [modular Perlmutter guide](README_NERSC_MODULAR.md)
 - [Report image build and release](containers/analysis/README.md)
 - [Shared runtime images, overrides and publication state](containers/README.md)
 - [Modeled NWB reader dependency layer](containers/nwb-io/README.md)

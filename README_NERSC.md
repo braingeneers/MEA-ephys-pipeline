@@ -2,6 +2,10 @@
 
 Reusable NERSC/Perlmutter setup for the MEA electrophysiology Nextflow pipeline.
 
+For the named scientific stages and Maxwell conversion on Perlmutter, see the
+[modular Perlmutter guide](README_NERSC_MODULAR.md). It uses Varda Singhal's
+candidate launcher at a pinned revision of her fork.
+
 The NERSC setup has been validated with:
 
 - Nextflow 23.08.0-edge
@@ -17,11 +21,9 @@ The NERSC setup has been validated with:
 - burst detection
 - NWB export
 
-This list records the original NERSC setup. The modular branch shares the
-[workflow runtime image map](containers/README.md) with the local and NRP callers;
-its newly configured images are locally validated and await registry publication.
-Local parser/profile checks do not establish a new Shifter or Perlmutter run.
-NERSC launch scripts, environment setup and its independent profile remain intact.
+This list records the original NERSC setup. The modular branch uses the
+[published workflow runtime images](containers/README.md). Perlmutter execution
+of the modular launcher is tracked in the guide linked above.
 
 ## Quick start
 
@@ -60,7 +62,7 @@ nano run_config.env
 Normally only two values need to be changed:
 
 ```bash
-export NERSC_ACCOUNT=<YOUR_NERSC_ACCOUNT>
+export NERSC_ACCOUNT="YOUR_NERSC_ACCOUNT"
 export PROJECT_DIR=/pscratch/sd/<first-letter>/<username>/mea_pipeline_run
 ```
 
